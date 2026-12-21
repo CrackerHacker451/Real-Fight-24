@@ -1,0 +1,16 @@
+<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>RF24 • Camera drill</title>
+<style>body{background:#0b0b12;color:#cdff59;text-align:center;font:bold 18px system-ui}main{display:flex;justify-content:space-evenly}canvas{width:min(43vw,65vh);display:block;image-rendering:pixelated}p{color:white;font-weight:400}@media print{body{color:black}p{display:none}}</style>
+<h1>RF / 24 &nbsp; • &nbsp; CAMERA DRILL</h1>
+<main><div><canvas></canvas>A</div><div><canvas></canvas>B</div></main>
+<p>Stay still. Centre one badge at a time and tap Tag badge. Alternate for 30 seconds.</p>
+<script>
+document.querySelectorAll('canvas').forEach((c,i)=>{
+ c.width=c.height=600
+ const g=c.getContext('2d'),id=[4821,7392][i]
+ g.fillStyle='white';g.fillRect(0,0,600,600);g.fillStyle='black'
+ for(let x=0;x<8;x++)for(let y=0;y<8;y++){
+  if(!x||!y||x===7||y===7||(x>=2&&x<6&&y>=2&&y<6&&((id+32768)>>((y-2)*4+x-2)&1)))
+   g.fillRect(60+x*60,60+y*60,60,60)
+ }
+})
+</script>
