@@ -7,6 +7,7 @@ function check(ok,message){ if(!ok) throw Error(message) }
 function tick(r,now){
   if(r.phase==='done') return
   r.players=r.players.filter(p=>{
+    if(p.isBot) return true
     if(now-p.last<45000) return true
     if(r.phase==='waiting') return false
     p.hp=0
@@ -20,6 +21,33 @@ function tick(r,now){
     const score=p=>p.hp*1000+p.hits
     alive.sort((a,b)=>score(b)-score(a))
     r.result=!alive.length || (alive[1] && score(alive[0])===score(alive[1]))?'Draw':alive[0].name+' wins'
+  }
+}
+function botLoop(now=Date.now()){
+  for(const r of rooms.values()){
+    if(r.phase!=='live') continue
+    tick(r,now)
+    const alive=r.players.filter(p=>p.hp)
+    const bots=alive.filter(p=>p.isBot)
+    for(const bot of bots){
+      bot.last=now
+      if(bot.hp<100 && now>=bot.next && !bot.task){
+        bot.next=now+30000
+        bot.hp=Math.min(100,bot.hp+25)
+        r.event=bot.name+' recovered health'
+      }
+      if(now>=bot.ready && alive.length>1){
+        const targets=alive.filter(q=>q!==bot)
+        if(targets.length){
+          const target=targets[randomInt(targets.length)]
+          bot.ready=now+3500
+          const damage=r.end-now<=60000?50:25
+          target.hp=Math.max(0,target.hp-damage)
+          bot.hits++
+          r.event=bot.name+(target.hp?' tagged ':' eliminated ')+target.name
+        }
+      }
+    }
   }
 }
 function play({action,code,key,name,badge,answer},now=Date.now()){
@@ -41,6 +69,19 @@ function play({action,code,key,name,badge,answer},now=Date.now()){
     p={id,name,hp:100,hits:0,key:randomUUID(),last:now,ready:0,next:0}
     r.players.push(p)
     r.host??=id
+  }else if(action==='add_bots'){
+    check(r,'Room expired')
+    tick(r,now)
+    p=r.players.find(q=>q.key===key)
+    check(p,'Session expired')
+    const botNames=['Viper-Bot','Ghost-Bot','Shadow-Bot','Rex-Bot']
+    for(const bName of botNames){
+      if(r.players.length>=24) break
+      if(r.players.some(q=>q.name.toLowerCase()===bName.toLowerCase())) continue
+      let id; do id=pick(); while(r.players.some(q=>q.id===id))
+      r.players.push({id,name:bName,hp:100,hits:0,key:'bot-'+randomUUID(),last:now,ready:0,next:0,isBot:true})
+    }
+    r.event='AI Bots added'
   }else{
     check(r,'Room expired')
     tick(r,now)
@@ -84,7 +125,7 @@ function play({action,code,key,name,badge,answer},now=Date.now()){
   tick(r,now)
   return {code,key:p.key,badge:p.id,host:r.host===p.id,phase:r.phase,event:r.event,result:r.result,
     left:Math.max(0,(r.end||now)-now),cool:Math.max(0,p.ready-now),next:Math.max(0,p.next-now),
-    reverse:p.task?.reverse,task:p.task?.until>now?p.task.seq:null,players:r.players.map(({name,hp,hits})=>({name,hp,hits})),me:p.name}
+    reverse:p.task?.reverse,task:p.task?.until>now?p.task.seq:null,players:r.players.map(({name,hp,hits,id})=>({name,hp,hits,badge:id})),me:p.name}
 }
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
@@ -103,6 +144,7 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){res.end(JSON.stringify({error:e.message}))}
 })
 if(require.main===module){
+  setInterval(()=>botLoop(),1000)
   setInterval(()=>{for(const [code,r] of rooms) if(Date.now()-r.updated>1800000)rooms.delete(code)},60000).unref()
   server.listen(process.env.PORT||3000)
 }

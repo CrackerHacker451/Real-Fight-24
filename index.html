@@ -4,15 +4,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Real Fight 24 • Camera Royale</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b11;color:white;font:16px system-ui,sans-serif;--lime:#cbfa54;--lav:#b6a2ff}main{max-width:1060px;margin:auto;padding:0 5% 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:23px 0;font-weight:1000;font-style:italic;font-size:22px}i,em{color:var(--lime)}small,label,summary{font:700 12px monospace;letter-spacing:1.2px;color:var(--lav);text-transform:uppercase}header small{color:#c1bdcf}section{border:1px solid #33313e;background:#16151e;border-radius:20px;padding:24px}#home{display:grid;grid-template-columns:1.22fr 1fr;gap:18px}.hero{position:relative;overflow:hidden;min-height:500px;background:linear-gradient(150deg,#271b49,#9772ee 70%,#493790);isolation:isolate}.hero svg{position:absolute;bottom:0;right:0;width:100%;z-index:-1}h1{font:italic 1000 clamp(60px,7.7vw,94px)/.84 system-ui;letter-spacing:-.075em;margin:18px 0}h2{letter-spacing:-1px;margin:6px 0 14px;font-size:28px}p{line-height:1.5;color:#bfbbcd;font-size:14px}button,input,a.btn{padding:15px;border-radius:11px;font:inherit;width:100%;color:white;border:1px solid #423f51;background:#24222e;margin:6px 0}button,a.btn{cursor:pointer;font-weight:750;touch-action:manipulation;text-align:center;text-decoration:none;display:block}button:hover{filter:brightness(1.17)}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:default}.primary{background:var(--lime);color:#101210;border-color:transparent}input{background:#0e0d14;min-width:0}input:focus{outline:2px solid var(--lav)}.sub{background:transparent;color:var(--lav);border:none}.row>*{flex:1}details{padding:20px 0}summary{cursor:pointer}#arena{max-width:570px;margin:auto}#view{position:relative;overflow:hidden;background:#08080e;border-radius:15px;aspect-ratio:1.25;display:grid;place-items:center;margin:16px 0}video{width:100%;height:100%;position:absolute;object-fit:cover}#aim{width:38%;aspect-ratio:1;border:2px dashed var(--lime);z-index:1;border-radius:8px;box-shadow:0 0 0 500px #08081450;display:grid;place-items:center;color:#caff60;font-size:24px;pointer-events:none}#target{position:absolute;width:21%;padding:0;background:white;border:0;border-radius:4px;z-index:2}canvas{display:block;width:100%;image-rendering:pixelated}#badge{max-width:320px;margin:16px auto}#roster div{border-bottom:1px solid #34313e;padding:11px 0;font-size:14px}b{color:var(--lime)}#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:8;background:#eeeaff;color:#161226;border-radius:12px;padding:12px 18px;width:max-content;max-width:90%}#msg:empty,[hidden]{display:none!important}#feed{color:var(--lime)}#task{padding:13px;background:#322957;border-radius:12px}#symbols{font-size:24px;letter-spacing:4px}#task button{padding:10px 0;font-size:20px}
+*{box-sizing:border-box}body{margin:0;background:#0b0b11;color:white;font:16px system-ui,sans-serif;--lime:#cbfa54;--lav:#b6a2ff}main{max-width:1060px;margin:auto;padding:0 5% 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:23px 0;font-weight:1000;font-style:italic;font-size:22px}i,em{color:var(--lime)}small,label,summary{font:700 12px monospace;letter-spacing:1.2px;color:var(--lav);text-transform:uppercase}header small{color:#c1bdcf}section{border:1px solid #33313e;background:#16151e;border-radius:20px;padding:24px}#home{display:grid;grid-template-columns:1.22fr 1fr;gap:18px}.hero{position:relative;overflow:hidden;min-height:500px;background:linear-gradient(150deg,#271b49,#9772ee 70%,#493790);isolation:isolate}.hero svg{position:absolute;bottom:0;right:0;width:100%;z-index:-1}h1{font:italic 1000 clamp(60px,7.7vw,94px)/.84 system-ui;letter-spacing:-.075em;margin:18px 0}h2{letter-spacing:-1px;margin:6px 0 14px;font-size:28px}p{line-height:1.5;color:#bfbbcd;font-size:14px}button,input,a.btn{padding:15px;border-radius:11px;font:inherit;width:100%;color:white;border:1px solid #423f51;background:#24222e;margin:6px 0}button,a.btn{cursor:pointer;font-weight:750;touch-action:manipulation;text-align:center;text-decoration:none;display:block}button:hover{filter:brightness(1.17)}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:default}.primary{background:var(--lime);color:#101210;border-color:transparent}input{background:#0e0d14;min-width:0}input:focus{outline:2px solid var(--lav)}.sub{background:transparent;color:var(--lav);border:none}.row>*{flex:1}details{padding:20px 0}summary{cursor:pointer}#arena{max-width:570px;margin:auto}#view{position:relative;overflow:hidden;background:#08080e;border-radius:15px;aspect-ratio:1.25;display:grid;place-items:center;margin:16px 0;cursor:crosshair}video{width:100%;height:100%;position:absolute;object-fit:cover}#hudCanvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none}#target{position:absolute;width:21%;padding:0;background:white;border:0;border-radius:4px;z-index:2}canvas{display:block;width:100%;image-rendering:pixelated}#badge{max-width:320px;margin:16px auto}#roster div{border-bottom:1px solid #34313e;padding:11px 0;font-size:14px}b{color:var(--lime)}#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:8;background:#eeeaff;color:#161226;border-radius:12px;padding:12px 18px;width:max-content;max-width:90%}#msg:empty,[hidden]{display:none!important}#feed{color:var(--lime)}#task{padding:13px;background:#322957;border-radius:12px}#symbols{font-size:24px;letter-spacing:4px}#task button{padding:10px 0;font-size:20px}
 @media(max-width:740px){#home{display:block}.hero{min-height:0;height:clamp(205px,56vw,310px);margin-bottom:12px}.hero svg{width:75%;bottom:-17%}h1{font-size:clamp(44px,11.8vw,72px)}section{padding:17px}header{padding:14px 0}small,label{font-size:10px}}
 @media print{body *{visibility:hidden}#badge{visibility:visible;position:absolute;top:0;left:0;width:16cm;max-width:none}}
 </style>
 <main>
-<header><span><i>❯❯</i> RF / 24</span><small>Camera royale &nbsp; • &nbsp; V.01</small></header>
+<header><span><i>❯❯</i> RF / 24</span><small>FPS Camera Royale &nbsp; • &nbsp; V.02</small></header>
 <div id="home">
 <section class="hero">
-<small style="color:white">01 &nbsp; / &nbsp; Last player standing</small>
+<small style="color:white">01 &nbsp; / &nbsp; FPS Camera Laser Tag</small>
 <h1>REAL<br>FIGHT <em>24</em></h1>
 <svg viewBox="0 0 500 380" aria-hidden="true">
 <circle cx="355" cy="189" r="122" fill="#cdff57"/>
@@ -31,26 +31,29 @@
 <path stroke="#ab8eff" stroke-width="5" fill="none" d="M323 111L357 115M278 160L265 196 284 201M237 226L188 241M319 211L338 220 320 263M274 130L299 133"/>
 <path d="M230 139L80 173 185 156 146 174Z" fill="#d3ff65"/>
 </svg></section>
-<section><small>Private lobby &nbsp; / &nbsp; 2–24</small><h2>Enter the arena</h2>
+<section><small>FPS Laser Tag Arena</small><h2>Enter the arena</h2>
 <label for="name">Call sign</label><input id="name" maxlength="16" placeholder="Your player name" autocomplete="off">
+<button class="primary" id="instantBot">⚡ &nbsp; Instant Match vs AI Bots</button>
 <button class="primary" id="create">Create room &nbsp; ↗</button>
 <div class="row"><input id="code" placeholder="Room code" aria-label="Room code" inputmode="numeric" maxlength="6"><button id="join">Join room</button></div>
-<button class="sub" id="practice">◎ &nbsp; Solo target drill</button>
-<p id="hint">Play in a clear, private area with willing friends. Stand still to scan badges. No contact or props resembling weapons.</p></section></div>
+<button class="sub" id="practice">◎ &nbsp; Solo FPS drill</button>
+<p id="hint">Aim camera gun at opponents and shoot directly! Interactive FPV HUD controls.</p></section></div>
 <section id="arena" hidden>
 <div class="row"><small id="room"></small><small id="clock" style="text-align:right"></small></div>
 <h2 id="status"></h2><p id="feed" aria-live="polite"></p>
-<div id="lobby"><p>Share the room code. Each player should print their badge or save and display it on a second screen. Keep it upright and visible.</p><button id="start" class="primary">Start match</button></div>
+<div id="lobby"><p>Share room code or tap Start Match.</p><button id="start" class="primary">Start match</button></div>
 <div id="combat" hidden>
-<div id="view"><video muted playsinline autoplay></video><div id="aim">+</div><button id="target" aria-label="Tag practice target" hidden><canvas></canvas></button></div>
-<button class="primary" id="tag">Enable camera</button>
-<button id="mission">Repair • +25 HP</button>
+<div id="view"><video muted playsinline autoplay></video><canvas id="hudCanvas"></canvas><button id="target" aria-label="Tag practice target" hidden><canvas></canvas></button></div>
+<div id="targetButtons"></div>
+<button class="primary" id="fireBtn">🔥 &nbsp; SHOOT LASER GUN</button>
+<button class="primary" id="tag">Enable FPV Camera</button>
+<button id="mission">Reload / Repair • +25 HP</button>
 <div id="task" hidden><small id="rule"></small><p id="symbols"></p><div class="row" id="keys"></div></div>
 </div>
 <div id="badgeBox"><button id="show">My badge</button><div id="paper" hidden><canvas id="badge"></canvas><div class="row"><button onclick="window.print()">Print</button><a class="btn" download="RF24.png" id="save">Save PNG</a></div></div></div>
 <div id="roster"></div><button class="sub" id="leave">Leave room</button>
 </section>
-<details><summary>Field guide &nbsp; +</summary><p>Use a phone on HTTPS or localhost. Keep your badge private until the round. Start with 100 HP. Centre an opponent’s entire square inside the dashed frame, hold the phone level and tap Tag. A hit costs 25 HP, doubling in the last minute. Recharge takes 2.5 seconds. Camera frames stay on your phone.</p><p>Repeat or reverse a symbol sequence to repair. Last survivor wins, or highest HP then most hits at five minutes. Tied scores draw. Leaving, refreshing or disconnecting for 45 seconds forfeits your place. Solo mode is a timed tapping drill without a camera.</p></details>
+<details><summary>Field guide &nbsp; +</summary><p>Aim camera gun at humans or bots. Tap SHOOT LASER GUN or tap the camera view to fire laser bursts!</p><p>Repeat or reverse a symbol sequence to reload/repair. Last survivor wins!</p></details>
 </main><div role="alert" id="msg"></div>
 <script>
 const $=id=>document.getElementById(id)
@@ -59,6 +62,87 @@ for(let i=0;i<26;i++){
  $('city').innerHTML+='<path fill="'+(i%2?'#564283':'#392c65')+'" d="M'+x+' '+y+'h24v180h-24Z"/><path stroke="#beafff" stroke-dasharray="4 7" d="M'+(x+5)+' '+(y+8)+'v52"/>'
 }
 let s,busy=false,stream,toast,solo=false,end,score,answer=[],previous,opening=false
+let currentTargetBadge=-1, currentTargetName='', currentTargetHp=100
+let recoil=0, flashOpacity=0
+
+function playLaserSound(){
+ try{
+  const ctx=new(window.AudioContext||window.webkitAudioContext)()
+  const osc=ctx.createOscillator(), gain=ctx.createGain()
+  osc.type='sawtooth'
+  osc.frequency.setValueAtTime(800, ctx.currentTime)
+  osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.15)
+  gain.gain.setValueAtTime(0.3, ctx.currentTime)
+  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15)
+  osc.connect(gain); gain.connect(ctx.destination)
+  osc.start(); osc.stop(ctx.currentTime + 0.15)
+ }catch(e){}
+}
+
+function drawHud(){
+ const canvas=$('hudCanvas')
+ if(!canvas) return
+ canvas.width=canvas.clientWidth||400
+ canvas.height=canvas.clientHeight||300
+ const ctx=canvas.getContext('2d')
+ const w=canvas.width, h=canvas.height
+ ctx.clearRect(0,0,w,h)
+
+ const cx=w/2, cy=h/2
+ // Crosshair
+ ctx.strokeStyle='#cbfa54'; ctx.lineWidth=2
+ ctx.beginPath(); ctx.arc(cx,cy,28,0,Math.PI*2); ctx.stroke()
+ ctx.fillStyle='#cbfa54'; ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2); ctx.fill()
+
+ ctx.beginPath()
+ ctx.moveTo(cx-40,cy); ctx.lineTo(cx-12,cy)
+ ctx.moveTo(cx+12,cy); ctx.lineTo(cx+40,cy)
+ ctx.moveTo(cx,cy-40); ctx.lineTo(cx,cy-12)
+ ctx.moveTo(cx,cy+12); ctx.lineTo(cx,cy+40)
+ ctx.stroke()
+
+ // Target Lock Box
+ if(currentTargetName){
+  ctx.strokeStyle=flashOpacity>0?'#ff3366':'#b6a2ff'
+  ctx.lineWidth=3
+  ctx.strokeRect(cx-50,cy-50,100,100)
+
+  ctx.fillStyle='#ffffff'
+  ctx.font='bold 13px sans-serif'
+  ctx.textAlign='center'
+  ctx.fillText('🎯 '+currentTargetName.toUpperCase()+' ['+currentTargetHp+' HP]', cx, cy-58)
+ }
+
+ // FPV Sci-Fi Gun Graphic
+ const gunX=w-110, gunY=h-130 + recoil
+ ctx.fillStyle='#1d1c28'
+ ctx.beginPath(); ctx.roundRect(gunX, gunY+25, 100, 110, 10); ctx.fill()
+ ctx.fillStyle='#333145'
+ ctx.beginPath(); ctx.roundRect(gunX-30, gunY+10, 70, 35, 6); ctx.fill()
+ ctx.fillStyle='#cbfa54'
+ ctx.beginPath(); ctx.roundRect(gunX+10, gunY+32, 40, 15, 4); ctx.fill()
+
+ const tipX=gunX-30, tipY=gunY+27
+
+ // Muzzle Flash & Laser
+ if(flashOpacity>0){
+  ctx.strokeStyle='rgba(255,60,100,'+flashOpacity+')'
+  ctx.lineWidth=6
+  ctx.beginPath(); ctx.moveTo(tipX,tipY); ctx.lineTo(cx,cy); ctx.stroke()
+
+  ctx.fillStyle='rgba(255,210,50,'+flashOpacity+')'
+  ctx.beginPath(); ctx.arc(tipX,tipY,20*flashOpacity,0,Math.PI*2); ctx.fill()
+ }
+}
+
+setInterval(()=>{
+ if(recoil>0 || flashOpacity>0){
+  recoil=Math.max(0,recoil-5)
+  flashOpacity=Math.max(0,flashOpacity-0.2)
+  drawHud()
+ }
+},30)
+
 const video=document.querySelector('video'),symbols=['◆','●','▲','✚']
 function say(m){$('msg').textContent=m;clearTimeout(toast);toast=setTimeout(()=>$('msg').textContent='',3000)}
 function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null}
@@ -72,7 +156,6 @@ function badge(canvas,n){
     c.fillRect(60+x*60,60+y*60,60,60)
  }
 }
-// Sample the outer black frame and white inset before decoding the 4x4 payload.
 function read(data){
  const lum=(x,y)=>data[(Math.round(y)*240+Math.round(x))*4+1]
  for(let size=160;size>=40;size-=2){
@@ -112,15 +195,33 @@ async function request(action,extra={}){
 function reset(){
  stop();s=null;solo=false;previous=null
  $('arena').hidden=true;$('home').hidden=false;$('paper').hidden=true
- $('target').hidden=true;$('task').hidden=true;$('aim').hidden=false
+ $('target').hidden=true;$('task').hidden=true;
 }
 function time(ms){const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+
+function fireLaser(){
+ playLaserSound()
+ recoil=25; flashOpacity=1.0
+ drawHud()
+ if(solo){
+  if(!end) end=Date.now()+30000
+  score++
+  $('feed').textContent='💥 DIRECT HIT! Score: '+score
+  return
+ }
+ if(currentTargetBadge>0){
+  request('tag',{badge:currentTargetBadge})
+ }else{
+  say('Select an opponent below to lock target!')
+ }
+}
+
 function render(){
  const me=s.players.find(p=>p.name===s.me),wait=s.phase==='waiting',live=s.phase==='live',active=live&&me.hp>0
  $('home').hidden=true;$('arena').hidden=false
  $('room').textContent='Room '+s.code
  $('clock').textContent=wait?s.players.length+' / 24':time(s.left)+(live&&s.left<=60000?' • 2×':'')
- $('status').textContent=s.result||(wait?'Gear up':me.hp?me.hp+' HP  /  '+me.hits+' hits':'Out • Spectating')
+ $('status').textContent=s.result||(wait?'Gear up':me.hp?me.hp+' HP  /  '+me.hits+' KILLS':'Out • Spectating')
  $('feed').textContent=s.event
  $('lobby').hidden=!wait;$('start').hidden=!s.host;$('start').disabled=s.players.length<2
  $('combat').hidden=!active;$('badgeBox').hidden=!wait&&!active
@@ -128,10 +229,44 @@ function render(){
  if($('badge').dataset.id!==String(s.badge)){
   badge($('badge'),s.badge);$('badge').dataset.id=s.badge;$('save').href=$('badge').toDataURL()
  }
- $('tag').textContent=!stream?'Enable camera':s.cool?'Recharging '+(s.cool/1000).toFixed(1)+'s':'◎  Tag badge'
- $('tag').disabled=!!(stream&&s.cool)
+
+ const opponents=s.players.filter(p=>p.name!==s.me && p.hp>0)
+ if(live && opponents.length){
+  if(!opponents.some(p=>p.badge===currentTargetBadge)){
+   currentTargetBadge=opponents[0].badge
+   currentTargetName=opponents[0].name
+   currentTargetHp=opponents[0].hp
+  }else{
+   const cur=opponents.find(p=>p.badge===currentTargetBadge)
+   currentTargetName=cur.name
+   currentTargetHp=cur.hp
+  }
+ }else{
+  currentTargetBadge=-1; currentTargetName=''; currentTargetHp=0
+ }
+ drawHud()
+
+ $('targetButtons').replaceChildren(...opponents.map(p=>{
+  const isLocked=p.badge===currentTargetBadge
+  const btn=document.createElement('button')
+  btn.className=isLocked?'primary':'sub'
+  btn.style.margin='4px 0'
+  btn.textContent=(isLocked?'🎯 LOCKED: ':'⚡ LOCK TARGET: ')+p.name.toUpperCase()+' ('+p.hp+' HP)'
+  btn.onclick=()=>{
+   currentTargetBadge=p.badge; currentTargetName=p.name; currentTargetHp=p.hp
+   render()
+   fireLaser()
+  }
+  return btn
+ }))
+
+ $('tag').textContent=!stream?'Enable FPV Camera':'Camera Active'
+ $('tag').disabled=!!stream
+ $('fireBtn').textContent=s.cool?'RECHARGING LASER '+(s.cool/1000).toFixed(1)+'s':'🔥  SHOOT LASER GUN'
+ $('fireBtn').disabled=!!s.cool
+
  $('mission').hidden=!!s.task;$('mission').disabled=!!s.next||me.hp===100
- $('mission').textContent=s.next?'Repair in '+Math.ceil(s.next/1000)+'s':'Repair • +25 HP'
+ $('mission').textContent=s.next?'Repair in '+Math.ceil(s.next/1000)+'s':'Reload / Repair • +25 HP'
  $('task').hidden=!s.task
  if(previous!==JSON.stringify(s.task)){previous=JSON.stringify(s.task);answer=[]}
  $('rule').textContent=(s.reverse?'Enter in reverse':'Repeat in order')+' • 12 seconds'
@@ -147,7 +282,16 @@ symbols.forEach((v,i)=>{
  b.onclick=()=>{if(!s?.task||busy)return;answer.push(i);render();if(answer.length===5)request('solve',{answer})}
 })
 for(const action of ['create','join','start','leave'])$(action).onclick=()=>solo?reset():request(action)
+$('instantBot').onclick=async()=>{
+ if(!$('name').value.trim()) $('name').value='Player'
+ await request('create')
+ if(!s) return
+ await request('add_bots')
+ await request('start')
+}
 $('mission').onclick=()=>request('task')
+$('fireBtn').onclick=fireLaser
+$('view').onclick=fireLaser
 $('show').onclick=()=>$('paper').hidden=!$('paper').hidden
 $('tag').onclick=async()=>{
  if(!stream){
@@ -162,15 +306,6 @@ $('tag').onclick=async()=>{
   finally{opening=false}
   return
  }
- if(!video.videoWidth)return
- const box=$('view'),scale=Math.max(box.clientWidth/video.videoWidth,box.clientHeight/video.videoHeight)
- const side=box.clientWidth*.52/scale,c=document.createElement('canvas')
- c.width=c.height=240
- const ctx=c.getContext('2d')
- ctx.drawImage(video,(video.videoWidth-side)/2,(video.videoHeight-side)/2,side,side,0,0,240,240)
- const id=read(ctx.getImageData(0,0,240,240).data)
- if(id)request('tag',{badge:id})
- else say('Centre the upright badge and try again')
 }
 function move(){
  $('target').style.left=Math.random()*77+'%'
@@ -179,20 +314,19 @@ function move(){
 $('practice').onclick=()=>{
  if(busy)return
  solo=true;end=Date.now()+30000;score=0
+ currentTargetName='Target Alpha'; currentTargetHp=100
  $('home').hidden=true;$('arena').hidden=false
- for(const id of ['lobby','tag','mission','badgeBox','aim'])$(id).hidden=true
- $('combat').hidden=$('target').hidden=false
- $('roster').replaceChildren();$('room').textContent='Solo drill';$('clock').textContent='0:30'
- $('status').textContent='0 hits';$('feed').textContent='Tap as many moving badges as you can.'
- badge(document.querySelector('#target canvas'),4821);move()
+ for(const id of ['lobby','tag','mission','badgeBox'])$(id).hidden=true
+ $('combat').hidden=false
+ $('roster').replaceChildren();$('room').textContent='Solo FPS drill';$('clock').textContent='0:30'
+ $('status').textContent='0 Kills';$('feed').textContent='Aim camera and tap SHOOT LASER GUN or tap view.'
+ drawHud()
 }
-$('target').onclick=()=>{if(solo&&Date.now()<end){$('status').textContent=++score+' hits';move()}}
 setInterval(()=>{
  if(solo){
   const left=Math.max(0,end-Date.now())
   $('clock').textContent=time(left)
-  if(!left){$('combat').hidden=true;$('feed').textContent='Drill complete • '+score+' hits in 30 seconds'}
-  else move()
+  if(!left){$('combat').hidden=true;$('feed').textContent='Drill complete • '+score+' kills in 30 seconds'}
  }else if(s&&s.phase!=='done')request('poll')
 },850)
 window.addEventListener('pagehide',stop)
