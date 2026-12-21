@@ -39,8 +39,10 @@ public class MainActivity extends ComponentActivity {
     JSONObject state;
     JSONArray answer=new JSONArray();
     String endpoint,previous="";
-    int generation,score,lastBadge;
-    long finish;
+    int generation;
+    ArenaView local;
+    boolean reading;
+
     boolean foreground,busy,solo,active;
 
     int currentTargetBadge = -1;
@@ -190,7 +192,7 @@ public class MainActivity extends ComponentActivity {
         try {
             toneGenerator = new ToneGenerator(AudioManager.STREAM_MUSIC, 100);
         } catch (Exception ignored) {}
-        EmbeddedServer.start();
+
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             public void handleOnBackPressed(){if(state!=null||solo)leave();else finish();}
         });
@@ -198,6 +200,8 @@ public class MainActivity extends ComponentActivity {
     }
 
     void home(){
+        if(local!=null)local.pause();
+        local=null;reading=false;polling=false;currentTargetBadge=-1;currentTargetName="";
         generation++;busy=false;solo=false;state=null;previous="";active=false;
         if(provider!=null)provider.unbindAll();
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -206,63 +210,49 @@ public class MainActivity extends ComponentActivity {
         GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff7043e3,0xff2a1a48});
         g.setCornerRadius(dp(20));hero.setBackground(g);
 
-        label("FPS AR BATTLE   /   NO PAPER BADGES",13,LIME);
-        button("⚡ Play vs AI Bots",true,this::startBotMatch);
-
-        label("OFFLINE DRILL   /   30 SECONDS",13,PURPLE);
-        button("Camera drill   ↗",false,()->{solo=true;score=0;lastBadge=0;finish=0;arena();});
-
-        label("MULTIPLAYER LOBBY",13,PURPLE);
+        label("QUICK PLAY   /   OFFLINE",13,LIME);
+        button("Drone survival   •   60s",true,()->practice(false));
+        button("Target rush   •   30s",false,()->practice(true));
+        label("Tap moving cores. Destroy a red drone or time your shield before its ring fills.",14,PURPLE);
+        label("ONLINE   /   2–24 PLAYERS",13,LIME);
         name=field("Call sign",getPreferences(0).getString("name","Player"));
-        String defaultHost = getPreferences(0).getString("host", EmbeddedServer.getUrl());
-        if(defaultHost.isEmpty()) defaultHost = EmbeddedServer.getUrl();
-        host=field("Game server URL", defaultHost);
+        String saved=getPreferences(0).getString("host","");
+        host=field("https://your-game-server",saved.startsWith("https://")?saved:"");
         button("Create room",true,()->join("create"));
         code=field("Six-digit room code","");code.setInputType(2);
         button("Join room",false,()->join("join"));
-        label("Self-hosted embedded game server active on localhost. Aim FPV camera gun and shoot opponents directly!",14,PURPLE);
+        label("Use the same HTTPS server on all phones. Stand still in a clear area. Scan only consenting players’ badges.",14,PURPLE);
     }
 
-    void startBotMatch(){
-        String rawCallSign = name != null ? name.getText().toString().trim() : "Player";
-        if(rawCallSign.isEmpty()) rawCallSign = "Player";
-        final String playerCallSign = rawCallSign;
-        String base = EmbeddedServer.getUrl();
-        endpoint = base + "/game";
-        getPreferences(0).edit().putString("host", base).putString("name", playerCallSign).apply();
+    void hitFeedback(View view){
+        if(toneGenerator!=null)toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP2,65);
+        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+    }
 
-        busy = false;
-        int token = generation;
-        worker.execute(() -> {
-            try {
-                JSONObject createReq = new JSONObject().put("action", "create").put("name", playerCallSign);
-                JSONObject createResp = post(endpoint, createReq);
-                if (createResp == null || createResp.has("error")) throw new Exception("Failed to create room");
-
-                JSONObject botReq = new JSONObject().put("action", "add_bots").put("code", createResp.getString("code")).put("key", createResp.getString("key"));
-                post(endpoint, botReq);
-
-                JSONObject startReq = new JSONObject().put("action", "start").put("code", createResp.getString("code")).put("key", createResp.getString("key"));
-                JSONObject startResp = post(endpoint, startReq);
-
-                handler.post(() -> {
-                    if (token != generation) return;
-                    state = startResp != null ? startResp : createResp;
-                    arena();
-                });
-            } catch (Exception e) {
-                handler.post(() -> msg("Could not start bot match: " + e.getMessage()));
-            }
-        });
+    void practice(boolean drill){
+        if(busy)return;
+        solo=true;active=true;
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        frame=new FrameLayout(this);
+        frame.setBackground(bg(INK));
+        frame.setOnApplyWindowInsetsListener((v,i)->{
+            v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+        preview=new PreviewView(this);
+        preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
+        frame.addView(preview,new FrameLayout.LayoutParams(-1,-1));
+        local=new ArenaView(this,drill);
+        frame.addView(local,new FrameLayout.LayoutParams(-1,-1));
+        setContentView(frame);
+        camera();
     }
 
     void join(String action){
         String base=host.getText().toString().trim().replaceAll("/+$","");
-        if(base.isEmpty()) base = EmbeddedServer.getUrl();
+
         try{
             URI u=URI.create(base);
-            if((!"https".equals(u.getScheme()) && !"http".equals(u.getScheme()))||u.getHost()==null||u.getUserInfo()!=null||u.getQuery()!=null||u.getFragment()!=null)throw new Exception();
-        }catch(Exception e){msg("Enter valid HTTP or HTTPS address of game server");return;}
+            if(!"https".equals(u.getScheme())||u.getHost()==null||u.getUserInfo()!=null||u.getQuery()!=null||u.getFragment()!=null)throw new Exception();
+        }catch(Exception e){msg("Enter the shared HTTPS address of game server");return;}
         if(busy)return;
         endpoint=base+"/game";
         getPreferences(0).edit().putString("host",base).putString("name",name.getText().toString().trim()).apply();
@@ -315,13 +305,14 @@ public class MainActivity extends ComponentActivity {
                 if(token!=generation)return;
                 if(!action.equals("poll"))busy=false;
                 else polling=false;
-                if(r==null){if(state!=null)event.setText("Connection lost • retrying");else msg("Check server connection");return;}
+                if(r==null){if(action.equals("solve"))answer=new JSONArray();if(state!=null)event.setText("Connection lost • retrying");else msg("Check server connection");return;}
                 if(r.has("error")){
                     String err=r.optString("error");msg(err);
                     if(err.endsWith("expired"))home();
                     if(action.equals("solve"))answer=new JSONArray();
                     return;
                 }
+                if(action.equals("tag")){overlayView.triggerFire();hitFeedback(fireBtn);}
                 boolean first=state==null;state=r;if(first)arena();else render();
             });
         });
@@ -331,13 +322,6 @@ public class MainActivity extends ComponentActivity {
     final Runnable ticker=new Runnable(){
         public void run(){
             if(!foreground)return;
-            if(solo&&finish>0){
-                long left=Math.max(0,finish-SystemClock.elapsedRealtime());
-                head.setText(score+" KILLS     /     "+((left+999)/1000)+"s");
-                if(left==0){finish=0;active=false;provider.unbindAll();frame.setVisibility(View.GONE);
-                    fireBtn.setText("Try again");event.setText("Drill complete. Best score: "+Math.max(score,getPreferences(0).getInt("best",0)));
-                    getPreferences(0).edit().putInt("best",Math.max(score,getPreferences(0).getInt("best",0))).apply();}
-            }
             if(state!=null&&!polling&&!busy&&!state.optString("phase").equals("done")){polling=true;send("poll",null);}
             handler.postDelayed(this,750);
         }
@@ -360,13 +344,14 @@ public class MainActivity extends ComponentActivity {
         // Tap screen to shoot!
         frame.setOnClickListener(v -> fireGun());
 
-        fireBtn = button("🔥  SHOOT LASER GUN", true, this::fireGun);
+        fireBtn = button("Fire at selected rival", true, this::fireGun);
 
         targetButtons = add(new LinearLayout(this), -2);
         targetButtons.setOrientation(LinearLayout.VERTICAL);
 
-        if(!solo){
-            repair=button("Repair / Reload  +25 HP",false,()->send("task",null));
+        Button scan=button("Scan physical badge",false,this::scanBadge);
+        scanBtn=scan;
+        repair=button("Repair  +25 HP",false,()->send("task",null));
             rule=label("",16,PURPLE);keys=add(new LinearLayout(this),dp(52));
             for(int i=0;i<4;i++){
                 int k=i;Button key=new Button(this);key.setText(icons[i]);key.setTextSize(20);
@@ -376,46 +361,38 @@ public class MainActivity extends ComponentActivity {
             show=button("Show my badge",false,this::badgeDialog);
             start=button("Start match",true,()->send("start",null));players=label("",16,Color.WHITE);
             render();
-        }else{
-            head.setText("FPS CAMERA DRILL");event.setText("Aim camera and tap SHOOT LASER GUN or tap screen to fire!");
-            stats.setText("30 Second Speed Drill");active=true;camera();
-            renderSoloTargets();
-        }
-        button(solo?"Exit drill":"Leave match",false,this::leave);
+        button("Leave match",false,this::leave);
     }
 
-    void fireGun() {
-        if (!active || busy) return;
-        if (toneGenerator != null) {
-            toneGenerator.startTone(ToneGenerator.TONE_PROP_BEEP2, 100);
-        }
-        if (fireBtn != null) {
-            fireBtn.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-        }
-        if (overlayView != null) {
-            overlayView.triggerFire();
-        }
-
-        if (solo) {
-            if (finish == 0) finish = SystemClock.elapsedRealtime() + 30000;
-            if (SystemClock.elapsedRealtime() >= finish) return;
-            score++;
-            event.setText("💥 DIRECT HIT! Score: " + score);
-            return;
-        }
-
-        if (currentTargetBadge > 0) {
-            send("tag", currentTargetBadge);
-        } else {
-            msg("No target locked! Select an opponent below.");
-        }
+    Button scanBtn;
+    void fireGun(){
+        if(!active||busy||reading||!fireBtn.isEnabled())return;
+        if(currentTargetBadge>0)send("tag",currentTargetBadge);
     }
 
-    void renderSoloTargets(){
-        targetButtons.removeAllViews();
-        currentTargetName = "Target Alpha";
-        currentTargetHp = 100;
-        if (overlayView != null) overlayView.invalidate();
+    void scanBadge(){
+        if(!active||busy||reading||!fireBtn.isEnabled())return;
+        if(checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){camera();return;}
+        Bitmap shot=preview.getBitmap();
+        if(shot==null){msg("Wait for the camera preview");return;}
+        int token=generation;reading=true;
+        worker.execute(()->{
+            int id=-1;
+            try{
+                int w=shot.getWidth(),h=shot.getHeight();
+                int[] pixels=new int[w*h];shot.getPixels(pixels,0,w,0,0,w,h);
+                id=Badge.read(pixels,w,h);
+            }finally{shot.recycle();}
+            int badge=id;
+            handler.post(()->{
+                if(token!=generation)return;
+                reading=false;
+                if(!foreground||!active||busy||!fireBtn.isEnabled())return;
+                if(badge<0){msg("Centre one upright badge and try again");return;}
+                if(badge==state.optInt("badge")){msg("That is your badge");return;}
+                currentTargetBadge=badge;send("tag",badge);
+            });
+        });
     }
 
     void badgeDialog(){
@@ -447,7 +424,7 @@ public class MainActivity extends ComponentActivity {
             list.append(pName).append("    •    ").append(pHp).append(" HP    /    ").append(pHits).append(" hits\n");
         }
 
-        if (live && !opponents.isEmpty()) {
+        if (live && hp>0 && !opponents.isEmpty()) {
             boolean currentValid = false;
             for (JSONObject opp : opponents) {
                 if (opp.optInt("badge") == currentTargetBadge) {
@@ -479,7 +456,7 @@ public class MainActivity extends ComponentActivity {
                     currentTargetName = oName;
                     currentTargetHp = oHp;
                     render();
-                    fireGun();
+
                 });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(48));
                 lp.setMargins(0, dp(4), 0, dp(4));
@@ -494,7 +471,7 @@ public class MainActivity extends ComponentActivity {
         if (overlayView != null) overlayView.invalidate();
 
         players.setText(list);
-        head.setText(wait?"ROOM  "+state.optString("code"):live?(hp>0?hp+" HP    /    "+hits+" KILLS":"SPECTATING"):state.optString("result"));
+        head.setText(wait?"ROOM  "+state.optString("code"):live?(hp>0?hp+" HP    /    "+hits+" HITS":"SPECTATING"):state.optString("result"));
         int seconds=(state.optInt("left")+999)/1000;
         stats.setText(wait?"Share room code or tap Start Match.":live?String.format(java.util.Locale.US,"%d:%02d",seconds/60,seconds%60)+(seconds<=60?"   DOUBLE DAMAGE":""):"Final results");
         event.setText(state.optString("event"));show.setVisibility(wait?0:8);
@@ -503,11 +480,12 @@ public class MainActivity extends ComponentActivity {
         if(next!=active){active=next;if(active)camera();else if(provider!=null)provider.unbindAll();}
         frame.setVisibility(active?0:8);fireBtn.setVisibility(active?0:8);
         int cool=state.optInt("cool");fireBtn.setEnabled(cool==0);
-        fireBtn.setText(cool>0?"RECHARGING LASER "+(cool/1000)+"s":"🔥  SHOOT LASER GUN");
+        scanBtn.setVisibility(active?0:8);scanBtn.setEnabled(cool==0);
+        fireBtn.setText(cool>0?"RECHARGING LASER "+((cool+999)/1000)+"s":"Fire at selected rival");
 
         JSONArray task=state.optJSONArray("task");
         repair.setVisibility(active&&task==null?0:8);repair.setEnabled(hp<100&&state.optInt("next")==0);
-        repair.setText(state.optInt("next")>0?"Repair in "+((state.optInt("next")+999)/1000)+"s":"Reload / Repair  +25 HP");
+        repair.setText(state.optInt("next")>0?"Repair in "+((state.optInt("next")+999)/1000)+"s":"Repair  +25 HP");
         rule.setVisibility(active&&task!=null?0:8);keys.setVisibility(rule.getVisibility());
         if(!String.valueOf(task).equals(previous)){previous=String.valueOf(task);answer=new JSONArray();}
         if(task!=null){
@@ -542,10 +520,10 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
-    @Override protected void onResume(){super.onResume();foreground=true;ticker.run();}
-    @Override protected void onPause(){foreground=false;handler.removeCallbacks(ticker);super.onPause();}
+    @Override protected void onResume(){super.onResume();foreground=true;if(local!=null)local.resume();ticker.run();}
+    @Override protected void onPause(){foreground=false;if(local!=null)local.pause();handler.removeCallbacks(ticker);super.onPause();}
     @Override protected void onDestroy(){
-        generation++;worker.shutdown();
+        generation++;if(local!=null)local.pause();worker.shutdown();
         if(toneGenerator!=null){toneGenerator.release();toneGenerator=null;}
         super.onDestroy();
     }
