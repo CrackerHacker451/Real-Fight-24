@@ -27,9 +27,11 @@ function botLoop(now=Date.now()){
   for(const r of rooms.values()){
     if(r.phase!=='live') continue
     tick(r,now)
+    if(r.phase!=='live')continue
     const alive=r.players.filter(p=>p.hp)
     const bots=alive.filter(p=>p.isBot)
     for(const bot of bots){
+      if(!bot.hp)continue
       bot.last=now
       if(bot.hp<100 && now>=bot.next && !bot.task){
         bot.next=now+30000
@@ -37,7 +39,7 @@ function botLoop(now=Date.now()){
         r.event=bot.name+' recovered health'
       }
       if(now>=bot.ready && alive.length>1){
-        const targets=alive.filter(q=>q!==bot)
+        const targets=alive.filter(q=>q!==bot && q.hp)
         if(targets.length){
           const target=targets[randomInt(targets.length)]
           bot.ready=now+3500
@@ -48,6 +50,7 @@ function botLoop(now=Date.now()){
         }
       }
     }
+    tick(r,now)
   }
 }
 function play({action,code,key,name,badge,answer},now=Date.now()){
@@ -74,6 +77,7 @@ function play({action,code,key,name,badge,answer},now=Date.now()){
     tick(r,now)
     p=r.players.find(q=>q.key===key)
     check(p,'Session expired')
+    check(p.id===r.host && r.phase==='waiting','Only the lobby host can add bots')
     const botNames=['Viper-Bot','Ghost-Bot','Shadow-Bot','Rex-Bot']
     for(const bName of botNames){
       if(r.players.length>=24) break
@@ -95,6 +99,7 @@ function play({action,code,key,name,badge,answer},now=Date.now()){
       check(r.host===p.id && r.phase==='waiting' && r.players.length>=2,'Host needs at least two players')
       r.phase='live'
       r.end=now+300000
+      for(const bot of r.players.filter(q=>q.isBot))bot.ready=now+4000
       r.event='Round started'
     }else if(action!=='poll'){
       check(p.hp && r.phase==='live','Round inactive')
@@ -148,4 +153,4 @@ if(require.main===module){
   setInterval(()=>{for(const [code,r] of rooms) if(Date.now()-r.updated>1800000)rooms.delete(code)},60000).unref()
   server.listen(process.env.PORT||3000)
 }
-module.exports={play,server}
+module.exports={play,server,botLoop}
