@@ -1,21 +1,23 @@
-# Real Fight 24 for Android
+# Real Fight 24 • Android
 
-Open this android folder in Android Studio. Install SDK 35 and select JDK 17 for Gradle. Use Gradle 8.9. The source archive includes Gradle settings but no wrapper binary. If Studio asks for a local distribution, select Gradle 8.9 or run `gradle wrapper --gradle-version 8.9` here using an installed Gradle 8.9. Sync, select a physical Android 8+ device with USB debugging and press Run.
+Open android/ in Android Studio with SDK 35 and JDK 17. Sync Gradle and run on Android 8 or newer. From this directory, `bash gradlew assembleDebug` generates app/build/outputs/apk/debug/app-debug.apk. GitHub Actions also uploads a debug APK on pull requests.
 
-Alternatively, after committing the project including .github/workflows/android.yml to GitHub's default branch, open Actions → Android debug APK → Run workflow. Download and unzip the artifact from a successful run. It is a debug build for testing.
+## Quick play
 
-## One phone, no server
+Start with Target Rush. Tap the moving core for 30 seconds. Misses break the streak. The input cooldown is 180 ms. In Drone Survival, survive for 60 seconds. A red ring warns of an incoming attack. Destroy that drone or activate the shield just before the ring closes. Each unblocked attack removes 15 HP. The shield lasts 1.15 seconds and recharges every 4.8 seconds. Every six eliminations advances the wave.
 
-Open targets.html on a laptop or print the two targets. On the phone select Camera drill and grant camera access. Stand still, hold the phone level and centre one complete square inside the dashed box. Tap Tag badge and alternate A and B. The first valid scan starts 30 seconds. The app saves the best score locally.
+Both games run locally. The optional camera supplies the background. Drones are screen-space targets, with no person detection or tracking. Play standing still in a clear private area. Leaving the foreground pauses offline time. Best scores are saved separately on the phone.
 
-## Two to 24 phones
+## Multiplayer
 
-Run the included Node server from the repository root with npm start behind HTTPS on a single instance. Use the same HTTPS origin on all phones. Do not append /game. There is no hosted service bundled with the app. The backend also serves the original web client.
+Run the Node server from the project root behind HTTPS. All phones need the same HTTPS origin without /game. Use different call signs. Create a room, share the six digits and start after everyone joins. Multiplayer continues in the background and disconnects after 45 seconds without updates.
 
-Create a room, share the six digits, then have each participant join and use Show my badge. Screenshot and print each badge upright or display it on another device before the host starts. Only scan badges of consenting players. Avoid contact, roads and obstacles. Each tag costs 25 health, doubling in the final minute. Repair by repeating or reversing the sequence within 12 seconds. At zero health you spectate. See ../PLAY.md for scoring and limitations.
+- For virtual tags, swipe through rivals, select one, then press Fire or tap the preview. Selecting alone never fires.
+- For physical tags, display or print a screenshot of each lobby badge. Keep the badge upright, centre it in the camera and press Scan physical badge. Only scan consenting players. Both input methods are available in the same match, so agree on rules before playing.
+- A repair requires five symbols in order or reversed as prompted. Scoring counts hits. Elimination at zero HP switches to spectator mode.
 
-For trusted groups only. No photo, microphone or GPS data is sent to the server. The app transmits the decoded badge number and game actions. Static badges can be copied. Room state is lost on server restart. Closing the activity loses the session and 45 seconds disconnected forfeits the match.
+Camera frames stay on the device. The server receives badge IDs and actions. Use trusted groups because the server cannot prove which input method was used. The app does not include a hosted multiplayer service.
 
-## Add to an existing checkout
+## Phone smoke test
 
-The ZIP also contains android.patch at the root. From a clean checkout of the web version use git am with the path to that file, then git push origin main. The patch only adds the Android project and manual build workflow.
+Try permission denial, a full round, pause/resume and replay. Check two devices for target selection, physical scans, cooldown and spectator transitions. CI runs Java logic checks, synthetic scanner checks and Node tests and assembles a debug APK. Those checks do not exercise a real camera.

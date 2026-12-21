@@ -29,6 +29,8 @@ public class MainActivity extends ComponentActivity {
     final ExecutorService worker=Executors.newSingleThreadExecutor();
     final String[] icons={"◆","●","▲","✚"};
     LinearLayout panel,keys,targetButtons;
+    HorizontalScrollView rivals;
+    String rosterKey="";
     TextView head,event,stats,players,rule;
     EditText name,host,code;
     Button fireBtn,repair,start,show;
@@ -331,7 +333,7 @@ public class MainActivity extends ComponentActivity {
         page();polling=false;getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         head=label("",26,Color.WHITE);event=label("",15,LIME);stats=label("",15,PURPLE);
 
-        int viewHeight = Math.min(dp(360), getResources().getDisplayMetrics().widthPixels - dp(30));
+        int viewHeight = Math.min(dp(310), getResources().getDisplayMetrics().widthPixels - dp(38));
         frame = add(new FrameLayout(this), viewHeight);
 
         preview = new PreviewView(this);
@@ -346,11 +348,12 @@ public class MainActivity extends ComponentActivity {
 
         fireBtn = button("Fire at selected rival", true, this::fireGun);
 
-        targetButtons = add(new LinearLayout(this), -2);
-        targetButtons.setOrientation(LinearLayout.VERTICAL);
+        rivals=add(new HorizontalScrollView(this),dp(58));
+        targetButtons=new LinearLayout(this);
+        rivals.addView(targetButtons);
+        rosterKey="";
 
-        Button scan=button("Scan physical badge",false,this::scanBadge);
-        scanBtn=scan;
+        scanBtn=button("Scan physical badge",false,this::scanBadge);
         repair=button("Repair  +25 HP",false,()->send("task",null));
             rule=label("",16,PURPLE);keys=add(new LinearLayout(this),dp(52));
             for(int i=0;i<4;i++){
@@ -382,7 +385,7 @@ public class MainActivity extends ComponentActivity {
                 int w=shot.getWidth(),h=shot.getHeight();
                 int[] pixels=new int[w*h];shot.getPixels(pixels,0,w,0,0,w,h);
                 id=Badge.read(pixels,w,h);
-            }finally{shot.recycle();}
+            }catch(RuntimeException ignored){id=-1;}finally{shot.recycle();}
             int badge=id;
             handler.post(()->{
                 if(token!=generation)return;
@@ -408,7 +411,7 @@ public class MainActivity extends ComponentActivity {
         if(solo) return;
         boolean wait="waiting".equals(state.optString("phase")),live="live".equals(state.optString("phase"));
         int hp=0,hits=0;JSONArray group=state.optJSONArray("players");StringBuilder list=new StringBuilder();
-        targetButtons.removeAllViews();
+
 
         List<JSONObject> opponents = new ArrayList<>();
 
@@ -441,7 +444,11 @@ public class MainActivity extends ComponentActivity {
                 currentTargetHp = firstOpp.optInt("hp");
             }
 
-            for (JSONObject opp : opponents) {
+            String roster=currentTargetBadge+"|"+list;
+            if(!roster.equals(rosterKey)){
+              rosterKey=roster;
+              targetButtons.removeAllViews();
+              for (JSONObject opp : opponents) {
                 int bId = opp.optInt("badge");
                 String oName = opp.optString("name");
                 int oHp = opp.optInt("hp");
@@ -458,9 +465,10 @@ public class MainActivity extends ComponentActivity {
                     render();
 
                 });
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(48));
-                lp.setMargins(0, dp(4), 0, dp(4));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(48));
+                lp.setMargins(0, dp(4), dp(8), dp(4));
                 targetButtons.addView(targetBtn, lp);
+              }
             }
         } else {
             currentTargetBadge = -1;
@@ -478,6 +486,7 @@ public class MainActivity extends ComponentActivity {
         start.setVisibility(wait&&state.optBoolean("host")?0:8);start.setEnabled(group.length()>1);
         boolean next=live&&hp>0;
         if(next!=active){active=next;if(active)camera();else if(provider!=null)provider.unbindAll();}
+        rivals.setVisibility(active?0:8);
         frame.setVisibility(active?0:8);fireBtn.setVisibility(active?0:8);
         int cool=state.optInt("cool");fireBtn.setEnabled(cool==0);
         scanBtn.setVisibility(active?0:8);scanBtn.setEnabled(cool==0);
